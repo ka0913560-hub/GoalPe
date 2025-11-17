@@ -1,0 +1,167 @@
+import React, { useEffect, useRef, useState } from 'react'
+
+/**
+ * Bar Chart Component - Shows weekly savings trend
+ * Uses dynamic Chart.js import with auto-registration
+ */
+function BarChart({ savingsData = [], title = 'Weekly Savings' }) {
+  const canvasRef = useRef(null)
+  const chartRef = useRef(null)
+  const [error, setError] = useState(null)
+  const [loading, setLoading] = useState(true)
+
+  // Generate mock data if not provided
+  const defaultData = [
+    { day: 'Mon', amount: 20 },
+    { day: 'Tue', amount: 40 },
+    { day: 'Wed', amount: 20 },
+    { day: 'Thu', amount: 0 },
+    { day: 'Fri', amount: 60 },
+    { day: 'Sat', amount: 20 },
+    { day: 'Sun', amount: 40 }
+  ]
+
+  const data = savingsData.length > 0 ? savingsData : defaultData
+
+  useEffect(() => {
+    let mounted = true
+
+    async function initChart() {
+      if (!canvasRef.current) return
+
+      try {
+        // Dynamic import with auto-registration
+        const { Chart } = await import('chart.js/auto')
+
+        if (!mounted) return
+
+        const ctx = canvasRef.current.getContext('2d')
+
+        // Destroy previous chart instance
+        if (chartRef.current) {
+          chartRef.current.destroy()
+        }
+
+        // Create new chart
+        chartRef.current = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: data.map(d => d.day),
+            datasets: [{
+              label: 'Savings (₹)',
+              data: data.map(d => d.amount),
+              backgroundColor: 'rgba(59, 130, 246, 0.6)',
+              borderColor: 'rgba(59, 130, 246, 1)',
+              borderWidth: 2,
+              borderRadius: 6,
+              hoverBackgroundColor: 'rgba(37, 99, 235, 0.8)'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: {
+                  callback: function(value) {
+                    return '₹' + value
+                  },
+                  color: getComputedStyle(document.documentElement)
+                    .getPropertyValue('--gray-600').trim() || '#475569',
+                  font: {
+                    size: 11
+                  }
+                },
+                grid: {
+                  color: 'rgba(203, 213, 225, 0.3)'
+                }
+              },
+              x: {
+                ticks: {
+                  color: getComputedStyle(document.documentElement)
+                    .getPropertyValue('--gray-600').trim() || '#475569',
+                  font: {
+                    size: 11
+                  }
+                },
+                grid: {
+                  display: false
+                }
+              }
+            },
+            plugins: {
+              legend: {
+                display: false
+              },
+              tooltip: {
+                callbacks: {
+                  label: function(context) {
+                    return `Saved: ₹${context.parsed.y}`
+                  }
+                },
+                backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                padding: 10,
+                cornerRadius: 6
+              }
+            },
+            animation: {
+              duration: 800,
+              easing: 'easeInOutQuart'
+            }
+          }
+        })
+
+        setLoading(false)
+      } catch (err) {
+        console.error('Failed to load Chart.js:', err)
+        if (mounted) {
+          setError(err.message)
+          setLoading(false)
+        }
+      }
+    }
+
+    initChart()
+
+    return () => {
+      mounted = false
+      if (chartRef.current) {
+        chartRef.current.destroy()
+      }
+    }
+  }, [data])
+
+  if (error) {
+    return (
+      <div className="chart-container bar-chart">
+        <h3 className="chart-title">{title}</h3>
+        <div style={{ padding: '20px', textAlign: 'center', color: '#64748b', fontSize: '14px' }}>
+          Chart unavailable
+        </div>
+      </div>
+    )
+  }
+
+  if (loading) {
+    return (
+      <div className="chart-container bar-chart">
+        <h3 className="chart-title">{title}</h3>
+        <div style={{ padding: '20px', textAlign: 'center', color: '#64748b', fontSize: '14px' }}>
+          Loading chart...
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="chart-container bar-chart">
+      <h3 className="chart-title">{title}</h3>
+      <div className="chart-wrapper">
+        <canvas ref={canvasRef}></canvas>
+      </div>
+    </div>
+  )
+}
+
+export default BarChart

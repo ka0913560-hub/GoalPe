@@ -1,0 +1,107 @@
+/**
+ * LAZY CHART LOADER
+ * 
+ * This module provides safe, lazy-loaded access to Chart.js.
+ * Uses dynamic import to avoid breaking the app if Chart.js is missing.
+ * 
+ * SAFETY FEATURES:
+ * - Dynamic import (only loads when needed)
+ * - Try-catch around import
+ * - Returns stub object if import fails
+ * - No exceptions thrown to calling code
+ * - Caches successful imports
+ */
+
+let chartCache = null
+let importFailed = false
+
+/**
+ * Lazy load Chart.js with safe fallback
+ * SAFETY: Returns stub object if import fails, never throws
+ * 
+ * @returns {Promise<Object>} Chart.js exports or safe stub
+ */
+export async function loadChart() {
+  // Return cached result if available
+  if (chartCache) {
+    return chartCache
+  }
+
+  // Don't retry if we know import failed
+  if (importFailed) {
+    console.warn('Chart.js import previously failed, returning stub')
+    return createChartStub()
+  }
+
+  try {
+    console.log('Attempting to load Chart.js...')
+    
+    // Dynamic import with auto registration
+    const chartModule = await import('chart.js/auto')
+    
+    console.log('Chart.js loaded successfully')
+    
+    // Cache the successful import
+    chartCache = {
+      Chart: chartModule.Chart || chartModule.default,
+      isStub: false
+    }
+    
+    return chartCache
+    
+  } catch (error) {
+    console.warn('Failed to load Chart.js (non-critical):', error.message)
+    importFailed = true
+    
+    // Return stub so chart components don't crash
+    return createChartStub()
+  }
+}
+
+/**
+ * Create a stub Chart object that won't crash consuming components
+ * SAFETY: Provides minimal API surface to prevent errors
+ */
+function createChartStub() {
+  console.warn('Using Chart stub - charts will not render')
+  
+  return {
+    Chart: class ChartStub {
+      constructor(ctx, config) {
+        console.warn('Chart stub constructor called - no chart will render')
+        this.config = config
+        this.ctx = ctx
+      }
+      
+      destroy() {
+        // No-op
+      }
+      
+      update() {
+        // No-op
+      }
+      
+      render() {
+        // No-op
+      }
+    },
+    isStub: true
+  }
+}
+
+/**
+ * Check if Chart.js is available without loading it
+ * SAFETY: Returns boolean, never throws
+ */
+export function isChartAvailable() {
+  return chartCache !== null && !chartCache.isStub
+}
+
+/**
+ * Reset cache (useful for testing)
+ * SAFETY: Safe to call anytime
+ */
+export function resetChartCache() {
+  chartCache = null
+  importFailed = false
+}
