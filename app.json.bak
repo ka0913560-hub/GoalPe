@@ -1,0 +1,42 @@
+{
+    "expo":  {
+                 "name":  "GoalPe",
+                 "slug":  "goalpe-mobile",
+                 "version":  "1.0.0",
+                 "orientation":  "portrait",
+                 "icon":  "./assets/icon.png",
+                 "userInterfaceStyle":  "automatic",
+                 "splash":  {
+                                "image":  "./assets/splash.png",
+                                "resizeMode":  "contain",
+                                "backgroundColor":  "#2563eb"
+                            },
+                 "assetBundlePatterns":  [
+                                             "**/*"
+                                         ],
+                 "ios":  {
+                             "supportsTablet":  true,
+                             "bundleIdentifier":  "com.yourdomain.goalpe"
+                         },
+                 "android":  {
+                                 "adaptiveIcon":  {
+                                                      "foregroundImage":  "./assets/adaptive-icon.png",
+                                                      "backgroundColor":  "#2563eb"
+                                                  },
+                                 "package":  "com.yourdomain.goalpe",
+                                 "permissions":  [
+                                                     "android.permission.INTERNET",
+                                                     "android.permission.RECORD_AUDIO"
+                                                 ]
+                             },
+                 "web":  {
+                             "favicon":  "./assets/favicon.png"
+                         },
+                 "extra":  {
+                               "eas":  {
+                                           "projectId":  "3915a293-59e9-4967-89a8-8b41280aa65e"
+                                       }
+                           },
+                 "owner":  "khush200606"
+             }
+}
