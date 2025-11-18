@@ -1,14 +1,15 @@
+import 'expo-asset';
+import { registerRootComponent } from 'expo';
 import React, { useState, useEffect, useRef } from 'react';
-import { StyleSheet, View, Text, TouchableOpacity, ActivityIndicator, Platform, Alert } from 'react-native';
+import { StyleSheet, View, Text, TouchableOpacity, ActivityIndicator, Platform } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { StatusBar } from 'expo-status-bar';
-import * as Device from 'expo-device';
 import Constants from 'expo-constants';
 
 // Load APP_URL from environment or use default
 const APP_URL = Constants.expoConfig?.extra?.appUrl || process.env.APP_URL || 'http://localhost:3001';
 
-export default function App() {
+function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [permissionGranted, setPermissionGranted] = useState(false);
@@ -37,6 +38,7 @@ export default function App() {
         }
       } catch (err) {
         console.warn('Permission error:', err);
+        setPermissionGranted(false);
       }
     } else {
       setPermissionGranted(true);
@@ -184,3 +186,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
 });
+
+registerRootComponent(App);
+export default App;
